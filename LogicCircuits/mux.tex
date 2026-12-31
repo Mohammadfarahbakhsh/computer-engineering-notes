@@ -1,0 +1,865 @@
+\documentclass[../ComputerScience.tex]{subfiles}
+
+% برای کامپایل مستقل؛ اگر در فایل اصلی بارگذاری شده باشند تکرار نمی‌شوند
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+
+\begin{document}
+
+% ---------- رنگ‌ها و باکس‌های همین درس ----------
+\definecolor{lcBlue}{HTML}{2F5D8A}
+\definecolor{lcTeal}{HTML}{2A7F7A}
+\definecolor{lcAmber}{HTML}{A86B12}
+\definecolor{lcRed}{HTML}{A33B3B}
+\definecolor{lcGreen}{HTML}{3F7A45}
+\definecolor{lcPurple}{HTML}{65528A}
+\definecolor{lcGray}{HTML}{55606B}
+\tcbset{lcbox/.style={colback=#1!4,colframe=#1,boxrule=0.5pt,
+  leftrule=2.5pt,rightrule=2.5pt,arc=2pt,coltitle=white,colbacktitle=#1,
+  fonttitle=\bfseries,before skip=8pt,after skip=8pt}}
+% شکستن باکس بین دو صفحه، اگر کتابخانه‌اش در دسترس باشد
+\pgfkeysifdefined{/tcb/libload/breakable}{\tcbset{lcbox/.append style={breakable}}}{}
+% هر محیط فقط اگر از قبل وجود نداشته باشد تعریف می‌شود
+\providecommand{\lcbox}[3]{%
+  \ifcsname #1\endcsname\else
+    \newtcolorbox{#1}{lcbox=#3,title={#2}}%
+  \fi}
+\lcbox{definition}{تعریف}{lcBlue}
+\lcbox{note}{نکته}{lcTeal}
+\lcbox{exam}{نکته کنکوری}{lcAmber}
+\lcbox{warning}{هشدار و دام تستی}{lcRed}
+\lcbox{solved}{مثال حل‌شده}{lcGreen}
+\lcbox{exercise}{تمرین}{lcPurple}
+\lcbox{summary}{جمع‌بندی}{lcGray}
+\lcbox{formula}{فرمول مهم}{lcBlue}
+\providecommand{\boxhead}[1]{{\bfseries #1}\par\smallskip}
+
+% فاصله‌ی خطوط و پاراگراف‌ها (برای تغییر، عدد 1.5 را کم یا زیاد کنید)
+\linespread{1.5}\selectfont
+\setlength{\parskip}{6pt plus 2pt}
+\setlength{\jot}{8pt}
+
+\begin{center}
+  % لوگوی درس: گیت AND
+  \lr{\begin{tikzpicture}[baseline=-0.6ex,line width=1.4pt,line cap=round]
+    \fill[lcBlue,rounded corners=6pt] (-1,-0.75) rectangle (1,0.75);
+    \draw[white,fill=white!20!lcBlue] (-0.4,-0.45) -- (0,-0.45)
+      arc[start angle=-90,end angle=90,radius=0.45] -- (-0.4,0.45) -- cycle;
+    \draw[white] (-0.8,0.22) -- (-0.4,0.22) (-0.8,-0.22) -- (-0.4,-0.22) (0.45,0) -- (0.8,0);
+  \end{tikzpicture}}\hspace{0.8em}%
+  {\Huge\bfseries\color{lcBlue} درس مدار منطقی}\par\bigskip
+  {\LARGE\bfseries فصل اول: خلاصه‌نویسی}\par\medskip
+  {\color{lcBlue}\rule{0.6\linewidth}{1pt}}
+\end{center}
+\bigskip
+
+\ifSubfilesClassLoaded{%
+  \setcounter{tocdepth}{3}%
+  \tableofcontents
+  \clearpage
+}{}
+
+\section{دستگاه‌های اعداد و کدگذاری}
+
+این فصل تبدیل مبنا، مکمل‌ها، نمایش اعداد علامت‌دار، پرچم‌ها، کدهای \lr{NBCD} و \lr{Gray} و کدهای تشخیص و تصحیح خطا را پوشش می‌دهد.
+
+\textbf{راهنما:} متن ساده همان محتوای جزوه‌ی اصلی است. هر مطلب افزوده با عنوان «تکمیلی» مشخص شده است. تمام تست‌ها تألیفی هستند.
+
+%==================================================
+\subsection{تبدیل مبنا}
+
+\subsubsection{از دهدهی به مبنای دلخواه}
+
+کلاً برای بردن هر عدد در مبنای دهدهی به هر چیزی مثل ۲، ۱۶، ۸ و \ldots{} تقسیم بر مبنای خواسته‌شده می‌کنیم:
+\begin{equation}
+(\quad)_{10}=(\quad)_{n}
+\end{equation}
+
+\begin{note}
+\boxhead{توضیح تکمیلی: بخش صحیح و بخش اعشاری}
+بخش صحیح را پی‌درپی بر $n$ تقسیم می‌کنیم و باقی‌مانده‌ها را از آخر به اول می‌خوانیم. بخش اعشاری را پی‌درپی در $n$ ضرب می‌کنیم و بخش صحیح حاصل‌ها را از اول به آخر می‌خوانیم.
+\end{note}
+
+\subsubsection{بین دو مبنای متفاوت}
+
+برای رسوندن یه مبنا به یه مبنای متفاوت، ابتدا به دهدهی می‌بریم، یعنی (بعد) تقسیم می‌کنیم بر مبنای مورد نظر.
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\large}]
+  \node (a) at (0,0) {$(xx)_{3}$};
+  \node (b) at (5,0) {$(\qquad)_{6}$};
+  \node (c) at (2.5,-1.4) {$(\qquad)_{10}$};
+  \draw[dashed] (a) -- node[above] {$=$} (b);
+  \draw[->,thick,lcBlue] (a) |- (c);
+  \draw[->,thick,lcBlue] (c) -| (b);
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\subsubsection{مبناهایی که توان یکدیگرند}
+
+برای اونایی که مبنا توانی از مبنای دیگر است ($r_2=r_1^{\,n}$؛ در جزوه: $r=r^n$)، تک‌تک اعداد رو باینری‌شون (رقم‌هایشان در مبنای کوچک‌تر) رو به دست می‌آوریم:
+\begin{equation}
+(38)_{9}=(1022)_{3}
+\end{equation}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\large}]
+  \node (h3) at (0,1.3) {$3$};  \node (h8) at (2,1.3) {$8$};
+  \node (l1) at (0,0) {$1\;0$}; \node (l2) at (2,0) {$2\;2$};
+  \draw[<->,thick,lcBlue] (h3) -- (l1);
+  \draw[<->,thick,lcBlue] (h8) -- (l2);
+  \node[anchor=west] at (3,1.3) {base $9$};
+  \node[anchor=west] at (3,0) {base $3$};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+حال برای برعکس اون میایم ۲ تا ۲ تا باینری‌ها (رقم‌ها) رو جدا می‌کنیم:
+\begin{equation}
+(\overline{10}\;\overline{22})_{3}=(38)_{9},\qquad (22)_3=8_{10},\quad (10)_3=3_{10}
+\end{equation}
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری: دسته‌بندی}
+اگر $R=r^k$ باشد، دسته‌ها $k$ رقمی‌اند. از ممیز شروع کنید: در بخش صحیح به سمت چپ و در بخش اعشاری به سمت راست. دسته‌ی ناقص را با صفر کامل کنید. این روش در سؤال‌های تبدیل بین ۲، ۴، ۸ و ۱۶ (یا ۳ و ۹) محاسبه‌ی دهدهی را حذف می‌کند.
+\end{exam}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (ساده): $(45)_{10}$ در مبنای ۲}
+باقی‌مانده‌ی تقسیم‌های پیاپی $45,22,11,5,2,1$ بر ۲ برابر $1,0,1,1,0,1$ است. از آخر به اول: $(101101)_2$.
+\end{solved}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (متوسط): $(2A)_{16}$ در مبنای ۸}
+گام ۱: $(2A)_{16}=(0010\,1010)_2$.
+
+گام ۲: دسته‌های سه‌تایی از راست: $000\,101\,010$.
+
+پاسخ: $(52)_8$.
+
+\textbf{درس:} برای ۸ و ۱۶ از مبنای ۲ عبور کنید، نه از ۱۰.
+\end{solved}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (سطح کنکور): $(212201)_3$ در مبنای ۹}
+\textbf{تشریحی:} مقدار دهدهی $=2(243)+1(81)+2(27)+2(9)+0+1=640$ و $640=(781)_9$.
+
+\textbf{روش سریع:} $\overline{21}\,\overline{22}\,\overline{01}$ برابر $7,8,1$ است، پس $(781)_9$.
+\end{solved}
+
+%==================================================
+\subsection{تصاعد هندسی}
+
+جمع بی‌نهایت جمله‌ی تصاعد هندسی:
+\begin{formula}
+\begin{align}
+a+ax+ax^2+\cdots+ax^{n-1} &= \frac{a(x^n-1)}{x-1}
+\end{align}
+خب حالا اگه $n\to\infty$ بره بعدش $|x|<1$ می‌شه، پس:
+\begin{align}
+a+ax+ax^2+\cdots &= \frac{a}{1-x}
+\end{align}
+\end{formula}
+
+\begin{warning}
+\boxhead{توضیح تکمیلی: شرط‌ها}
+$|x|<1$ شرط همگرایی است و نتیجه‌ی $n\to\infty$ نیست. فرمول جمع متناهی نیز برای $x\neq1$ است؛ اگر $x=1$ باشد جمع برابر $na$ است.
+\end{warning}
+
+\begin{solved}
+\boxhead{مثال تکمیلی: مقدار $(0.010101\ldots)_2$}
+$a=\tfrac14$ و $x=\tfrac14$، پس حاصل $\dfrac{1/4}{1-1/4}=\dfrac13$ است.
+
+\textbf{درس:} عدد متناوب در هر مبنا یک تصاعد هندسی است.
+\end{solved}
+
+%==================================================
+\subsection{محدوده و تعداد ارقام}
+
+\begin{formula}
+\begin{itemize}
+  \item بزرگ‌ترین عدد $n$ رقمی در مبنای $r$: \quad $r^n-1$
+  \item بزرگ‌ترین اعشار $n$ رقمی در مبنای $r$: \quad $1-r^{-n}$
+  \item عدد $x$ در مبنای $r$ چند رقم دارد:
+  \begin{equation}
+  \left\lceil \log_r(x+1)\right\rceil=\left\lfloor \log_r x\right\rfloor+1
+  \end{equation}
+  \item اعداد $n$ رقمی مبنای $r$ در مبنای $t$ به $\left\lceil n\log_t r\right\rceil$ رقم نیاز دارند.
+\end{itemize}
+\end{formula}
+
+\begin{note}
+\boxhead{توضیح تکمیلی: دامنه‌ی فرمول}
+تساوی بالا برای عدد صحیح $x\ge1$ برقرار است. عدد صفر یک رقم دارد و باید جدا بررسی شود.
+\end{note}
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری: تشخیص نوع سؤال}
+اگر یک \textbf{عدد مشخص} داده شده، از $\lfloor\log_r x\rfloor+1$ استفاده کنید. اگر \textbf{همه‌ی اعداد $n$ رقمی} مطرح‌اند، از $\lceil n\log_t r\rceil$. تغییر کوچک در صورت سؤال، فرمول را عوض می‌کند.
+\end{exam}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (ساده): تعداد بیت‌های $1000$}
+$2^9\le1000<2^{10}$، پس ۱۰ بیت.
+\end{solved}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (سطح کنکور): همه‌ی اعداد دهدهی ۵ رقمی در مبنای ۲}
+$\lceil5\log_2 10\rceil=\lceil16.61\rceil=17$ بیت.
+
+روش سریع: $2^{16}=65536<99999<2^{17}$.
+\end{solved}
+
+%==================================================
+\subsection{مکمل‌ها}
+
+\subsubsection{\texorpdfstring{مکمل \lr{$r-1$}}{مکمل r-1}}
+
+برای یافتن مکمل $R-1$ عدد $a$ در مبنای $r$، همه‌ی ارقام رو از $R-1$ کم می‌کنیم. در فرمول زیر $n$ تعداد ارقام صحیح (قبل از اعشار) و $m$ تعداد ارقام بعد از اعشار است:
+\begin{formula}
+\begin{equation}
+r^n-r^{-m}-a
+\end{equation}
+\end{formula}
+
+مثال جزوه (به همان شکل منبع):
+\begin{equation}
+(356)_8=(421)_7
+\end{equation}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\large}]
+  \foreach \x/\a/\b in {0/3/4,1.2/5/2,2.4/6/1}{
+    \node at (\x,1.2) {$\a$};
+    \draw[->,lcBlue] (\x,0.9) -- (\x,0.3);
+    \node at (\x,0) {$\b$};
+  }
+  \node[anchor=west] at (3.2,0.6) {$7-\text{digit}$};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\begin{warning}
+\boxhead{توضیح تکمیلی: احتمال خطا در نمادگذاری منبع}
+اندیس ۷ در سمت راست ظاهراً به «مکمل ۷» اشاره دارد، نه مبنای ۷. نوشتار دقیق: مکمل ۷ عدد $(356)_8$ برابر $(421)_8$ است.
+\end{warning}
+
+\subsubsection{\texorpdfstring{مکمل \lr{$r$}}{مکمل r}}
+
+مکمل $r$ عدد $a$ در مبنای $r$: صفرهای سمت راست اگه وجود داشت تغییر نمی‌دیم، اولین عدد غیرصفر را از $r$ کم می‌کنیم، بقیه از $R-1$.
+\begin{formula}
+\begin{equation}
+r^n-a
+\end{equation}
+\end{formula}
+
+\begin{equation}
+(400700)_{10}=(599300)_{9}
+\end{equation}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\large}]
+  \foreach \x/\a/\b/\f in {0/4/5/9,1/0/9/9,2/0/9/9,3/7/3/10,4/0/0/{},5/0/0/{}}{
+    \node[font=\small,lcRed] at (\x,1.8) {$\f$};
+    \node at (\x,1.2) {$\a$};
+    \draw[->,lcBlue] (\x,0.9) -- (\x,0.3);
+    \node at (\x,0) {$\b$};
+  }
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\begin{warning}
+\boxhead{توضیح تکمیلی: احتمال خطا در نمادگذاری منبع}
+$599300$ مکمل \textbf{۱۰} عدد $400700$ است و خود در مبنای ۱۰ نوشته می‌شود. اندیس ۹ منبع نباید به معنی مبنای ۹ خوانده شود (رقم ۹ اصلاً در مبنای ۹ وجود ندارد).
+\end{warning}
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری: رابطه‌ی دو مکمل}
+مکمل $r$ برابر مکمل $r-1$ به‌علاوه‌ی $r^{-m}$ (یک واحد در کم‌ارزش‌ترین رقم) است. مکملِ مکمل، خود عدد است. در سؤال‌های دارای ممیز، فراموش نکنید که «۱» به کم‌ارزش‌ترین رقم اعشاری اضافه می‌شود.
+\end{exam}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (ساده): مکمل ۱۶ عدد $(3A00)_{16}$}
+دو صفر راست می‌مانند، $16-10=6$ و $15-3=12=C$. پاسخ: $(C600)_{16}$.
+\end{solved}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (متوسط): مکمل ۱ و ۲ عدد $(10110.10)_2$}
+مکمل ۱: همه‌ی بیت‌ها وارون: $01001.01$.
+
+مکمل ۲: با افزودن $2^{-2}$: $01001.10$.
+\end{solved}
+
+%==================================================
+\subsection{نمایش اعداد علامت‌دار}
+
+\subsubsection{سه روش نمایش}
+
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+روش & $+3$ & $-3$ \\
+\hline
+علامت و مقدار & $0011$ & $1011$ \\
+مکمل ۱ & $0011$ & $1100$ \\
+مکمل ۲ & $0011$ & $1101$ \\
+\hline
+\end{tabular}
+\end{center}
+
+در مکمل ۲، اولین یک رو دست نزن (از راست)، بقیه \lr{not}.
+
+چپ‌ترین بیت در مکمل ۲ وزن $-2^x$ دارد:
+\begin{equation}
+-8+4+1=-3
+\end{equation}
+و در مکمل ۱ وزن $-(2^x-1)$:
+\begin{equation}
+-(2^3-1)+4=-3
+\end{equation}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\large}]
+  \node[anchor=east] at (-0.3,0) {\rl{مکمل ۲}};
+  \node[anchor=east] at (-0.3,-1.5) {\rl{مکمل ۱}};
+  \foreach \x/\a/\wa/\b/\wb in {0/1/-8/1/-7,1.2/1/4/1/4,2.4/0/2/0/2,3.6/1/1/0/1}{
+    \draw (\x,-0.35) rectangle ++(1.2,0.7); \node at (\x+0.6,0) {$\a$};
+    \node[font=\small,lcBlue] at (\x+0.6,0.6) {$\wa$};
+    \draw (\x,-1.85) rectangle ++(1.2,0.7); \node at (\x+0.6,-1.5) {$\b$};
+    \node[font=\small,lcBlue] at (\x+0.6,-2.15) {$\wb$};
+  }
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\subsubsection{\texorpdfstring{محدوده‌ی اعداد با \lr{$n$} بیت}{محدوده اعداد با n بیت}}
+
+با $n$ بیت، بزرگ‌ترین و کوچک‌ترین عدد قابل نمایش:
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lcc}
+\hline
+سیستم & \lr{min} & \lr{max} \\
+\hline
+بی‌علامت & $0$ & $2^n-1$ \\
+باعلامت (علامت و مقدار) & $-(2^{n-1}-1)$ & $+(2^{n-1}-1)$ \\
+مکمل ۱ & $-(2^{n-1}-1)$ & $+(2^{n-1}-1)$ \\
+مکمل ۲ & $-2^{n-1}$ & $+(2^{n-1}-1)$ \\
+\hline
+\end{tabular}
+\end{center}
+مکمل ۲ چون یه دونه منفی بیشتر داره.
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری: تعداد صفرها و گسترش علامت}
+علامت‌ومقدار و مکمل ۱ دو نمایش برای صفر دارند و مکمل ۲ یکی. برای افزایش طول در مکمل ۱ و ۲، بیت علامت تکرار می‌شود؛ در علامت‌ومقدار، صفرها بعد از بیت علامت درج می‌شوند.
+\end{exam}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (ساده): $-5$ در ۸ بیت}
+علامت‌ومقدار: $10000101$، مکمل ۱: $11111010$، مکمل ۲: $11111011$.
+\end{solved}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (سطح کنکور): مقدار $10110100$ در سه سیستم}
+علامت‌ومقدار: $-(32+16+4)=-52$. مکمل ۱: $-127+52=-75$. مکمل ۲: $-128+52=-76$.
+
+\textbf{درس:} یک رشته‌ی بیت بدون تعیین سیستم نمایش، مقدار یکتایی ندارد.
+\end{solved}
+
+%==================================================
+\subsection{پرچم‌ها، جمع و تفریق}
+
+\subsubsection{\texorpdfstring{پرچم‌ها (\lr{Flags}) و سرریز}{پرچم‌ها و سرریز}}
+
+\lr{Flags}: \lr{$V$}، \lr{$C$}، \lr{$S$}، \lr{$Z$}
+\begin{align}
++x+(+x) &= -x && V=1\\
+-x+(-x) &= +x && V=1\\
+C_n\neq C_{n-1} &\Rightarrow V=1
+\end{align}
+
+\begin{note}
+\boxhead{توضیح تکمیلی: معنی پرچم‌ها}
+$V$ سرریز علامت‌دار، $C$ رقم نقلی خروجی، $S$ بیت علامت نتیجه و $Z$ صفر بودن نتیجه است. $V=C_n\oplus C_{n-1}$ و جمع دو عدد مختلف‌العلامت هرگز سرریز ندارد. نماد $x$ در رابطه‌های بالا فقط علامت را نشان می‌دهد، نه لزوماً دو عدد برابر.
+\end{note}
+
+\subsubsection{جمع در مکمل ۱}
+
+در جمع مکمل یک اگر \lr{carry} دادیم، باید مقدار به‌دست‌آمده را با \lr{carry} دوباره جمع بزنیم. (در تفریق) $\leftarrow A+\overline{B}$
+
+\begin{solved}
+\boxhead{مثال تکمیلی: $5-3$ در مکمل ۱ (۴ بیت)}
+$0101+1100=1\,0001$ و با افزودن نقلی: $0010=+2$.
+\end{solved}
+
+\subsubsection{سیستم بی‌علامت}
+
+در سیستم بی‌علامت اگر \lr{carry} داد و جا داشتیم، سرریز رخ نداده؛ در غیر این صورت رخ داده است.
+
+در تفریق بی‌علامت: $A+\overline{B}+1$ یا قرض‌گیری.
+
+\subsubsection{\texorpdfstring{مقایسه با \lr{$A-B$}}{مقایسه با A-B}}
+
+در سیستم مکمل ۲، $A-B$:
+\begin{align}
+S=V &\iff A\ge B\\
+S\neq V &\iff A<B
+\end{align}
+در سیستم بی‌علامت: $A-B=A+\overline{B}+1$
+\begin{align}
+C=1 &\iff A\ge B\\
+C=0 &\iff A<B
+\end{align}
+(در قرض، برعکس.)
+
+\begin{warning}
+\boxhead{نکته تکمیلی کنکوری: پرچم مناسب}
+برای مقایسه‌ی بی‌علامت از $C$ و برای علامت‌دار از $S\oplus V$ استفاده کنید. در بعضی پردازنده‌ها پرچم نقلی پس از تفریق همان \lr{borrow} است و شرط‌ها وارون می‌شوند؛ قرارداد صورت سؤال را بخوانید.
+\end{warning}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (متوسط): $01100100+00110010$}
+نتیجه $10010110$ است: $C=0,\;V=1,\;S=1,\;Z=0$. چون $100+50>127$.
+\end{solved}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (سطح کنکور): $11001000+10010000$}
+نتیجه $1\,01011000$: $C=1,\;V=1,\;S=0,\;Z=0$. در علامت‌دار $(-56)+(-112)=-168$ خارج از محدوده است.
+
+\textbf{مثال تفریق:} $0011-0101=0011+1010+1=1110$ با $C=0$، پس $A<B$.
+\end{solved}
+
+%==================================================
+\subsection{\texorpdfstring{کدهای \lr{NBCD} و \lr{Gray}}{کدهای NBCD و Gray}}
+
+\subsubsection{\texorpdfstring{مکمل ۹ در \lr{NBCD}}{مکمل ۹ در NBCD}}
+
+برای مکمل ۹ کردن در کد \lr{NBCD}:
+\begin{itemize}
+  \item روش ۱: با ۶ جمع و سپس مکمل یک.
+  \item روش ۲: ابتدا مکمل یک کرده و بعد با ۱۰ جمع کرده، از رقم نقلی صرف‌نظر.
+\end{itemize}
+
+\begin{solved}
+\boxhead{مثال تکمیلی: مکمل ۹ رقم ۴}
+روش ۱: $0100+0110=1010\to0101$.
+
+روش ۲: $1011+1010=1\,0101\to0101$. هر دو برابر ۵.
+\end{solved}
+
+\subsubsection{\texorpdfstring{کد \lr{Gray} و تبدیل‌ها}{کد Gray و تبدیل‌ها}}
+
+\begin{definition}
+\lr{Gray code}: دو عدد متوالی در ۱ بیت با هم تفاوت دارند.
+\end{definition}
+
+تبدیل باینری به \lr{Gray} (انعکاسی): بیت سمت چپ رو می‌نویسیم و بعد از چپ با هم \lr{xor} می‌کنیم با بیت بغلی.
+\begin{equation}
+(1111)_{\text{binary}}\Rightarrow(1000)_{\text{gray}}
+\end{equation}
+تبدیل \lr{Gray} به باینری: دوباره بیت سمت چپ رو می‌نویسیم و حال آن بیت را به ترتیب با هر کدام \lr{xor} می‌کنیم.
+\begin{equation}
+(1000)_{\text{gray}}\Rightarrow(1111)_{\text{binary}}
+\end{equation}
+
+\begin{formula}
+\boxhead{توضیح تکمیلی: شکل رابطه‌ای}
+\[ g_{n-1}=b_{n-1},\quad g_i=b_{i+1}\oplus b_i,\qquad b_{n-1}=g_{n-1},\quad b_i=b_{i+1}\oplus g_i \]
+\end{formula}
+
+\subsubsection{\texorpdfstring{تشخیص کد \lr{Gray} روی جدول}{تشخیص کد Gray روی جدول}}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[scale=1.1,>=stealth]
+  \draw (0,0) grid (4,4);
+  \draw (0,4) -- (-0.8,4.8);
+  \node at (-0.65,4.25) {$ab$}; \node at (-0.15,4.65) {$cd$};
+  \foreach \l [count=\i from 0] in {00,01,11,10}{
+    \node at (\i+0.5,4.25) {\l};
+    \node at (-0.35,3.5-\i) {\l};
+  }
+  \draw[->,very thick,lcBlue,rounded corners=2pt]
+    (0.3,3.5) -- (3.7,3.5) -- (3.7,2.5) -- (0.3,2.5) -- (0.3,1.5)
+    -- (3.7,1.5) -- (3.7,0.5) -- (0.25,0.5);
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری: چرا مسیر مارپیچ؟}
+در این مسیر هر دو خانه‌ی پیاپی فقط در یک بیت تفاوت دارند، حتی انتها ($1000$) و ابتدا ($0000$). برای تشخیص گری بودن یک دنباله، فاصله‌ی آخرین و اولین کلمه را هم بررسی کنید.
+\end{exam}
+
+\begin{solved}
+\boxhead{مثال تکمیلی}
+ساده: $(1011)_2\to(1110)_{\text{gray}}$.
+
+متوسط: $(1101)_{\text{gray}}\to(1001)_2$.
+
+سطح کنکور: گریِ $13_{10}=1101_2$ از $1101\oplus0110=1011$ به دست می‌آید (روش سریع: \lr{XOR} عدد با شیفت‌راست خودش).
+\end{solved}
+
+%==================================================
+\subsection{تشخیص و تصحیح خطا}
+
+\subsubsection{\texorpdfstring{بیت توازن (\lr{Parity})}{بیت توازن}}
+
+\lr{parity}: برای تشخیص یک بیت خطا، حداقل فاصله ۲. \lr{parity bit} می‌تواند \lr{even} یا \lr{odd} باشد.
+
+در جدول‌های زیر سه بیت چپ داده و بیت راست توازن است.
+
+\begin{center}
+\begin{tabular}{c@{\hspace{3cm}}c}
+\lr{Parity even}: تعداد یک‌ها زوج (\lr{xor}) & \lr{Parity odd}: تعداد یک‌ها فرد (\lr{xnor}) \\[4pt]
+\lr{\begin{tabular}{|c|c|}
+\hline data & P\\ \hline
+000&0\\001&1\\010&1\\011&0\\100&1\\101&0\\110&0\\111&1\\ \hline
+\end{tabular}} &
+\lr{\begin{tabular}{|c|c|}
+\hline data & P\\ \hline
+000&1\\001&0\\010&0\\011&1\\100&0\\101&1\\110&1\\111&0\\ \hline
+\end{tabular}}
+\end{tabular}
+\end{center}
+با این کار می‌توانیم در یک بیت خطا را تشخیص دهیم.
+
+\begin{warning}
+\boxhead{نکته تکمیلی کنکوری}
+توازن ساده هر تعداد \textbf{فرد} خطا را تشخیص می‌دهد، تعداد زوج را نمی‌بیند و هیچ خطایی را تصحیح نمی‌کند.
+\end{warning}
+
+\subsubsection{فاصله‌ی کد و تشخیص خطا}
+
+کدی که فاصله‌ی $d$ باشه می‌تونه تا $d-1$ خطا رو تشخیص بده.
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+  \foreach \i/\a/\b in {0/0/0,1/0/1,2/1/0,3/1/0,4/1/1,5/1/1}{
+    \node at (\i*0.55,0.9) {$\a$}; \node at (\i*0.55,0) {$\b$};
+  }
+  \foreach \i in {1,2,3} \draw[<->,lcRed] (\i*0.55,0.22) -- (\i*0.55,0.68);
+  \node[anchor=west,align=left] at (3.4,0.45) {\rl{فاصله ۳، پس می‌تونه تا ۲ تا خطا رو تشخیص بده}};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\begin{definition}
+\boxhead{توضیح تکمیلی: فاصله‌ی همینگ}
+تعداد مکان‌هایی که دو کلمه در آن‌ها متفاوت‌اند. فاصله‌ی یک کد، \textbf{کمینه‌ی} فاصله بین همه‌ی جفت‌کلمه‌های متمایز آن است.
+\end{definition}
+
+\subsubsection{تصحیح خطا}
+
+تصحیح خطا: برای تصحیح خطا حداقل فاصله‌ی کد باید ۳ باشد. ما با فاصله‌ی ۳ می‌توانیم یک خطا را تصحیح کنیم و تا دو تا تشخیص بدیم.
+
+کلمه‌ی دریافتی $00010$ با $00011$ فاصله‌ی ۱ و با $00100$ فاصله‌ی ۲ دارد؛ پس اونی که فاصله کمتره انتخاب می‌شود.
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\large}]
+  \node (s) at (0,0.8) {$0001\,\tikz[baseline=(c.base)]\node[draw,circle,inner sep=1pt](c){1};$};
+  \node (t) at (0,-0.8) {$00100$};
+  \node (r) at (4,0) {$00010$};
+  \draw[->,lcGreen,thick] (s) to[bend left=15] node[above,font=\small] {\rl{فاصله ۱}} (r);
+  \draw[->,lcRed,thick] (t) to[bend right=15] node[below,font=\small] {\rl{فاصله ۲}} (r);
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\begin{warning}
+\boxhead{توضیح تکمیلی: احتمال برداشت نادرست از جمله‌ی منبع}
+با $d=3$ می‌توان \textbf{یا} ۱ خطا را تصحیح کرد \textbf{یا} ۲ خطا را تشخیص داد، نه هر دو هم‌زمان: دو خطا ممکن است کلمه را به همسایگی کلمه‌ی دیگری ببرد و «تصحیح» اشتباه انجام شود.
+\end{warning}
+
+برای فاصله‌ی ۴ نمیشه ۲ تا خطا رو تصحیح کرد، ولی تشخیص می‌شه داد ($4-1=3$ بیت تشخیص).
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\large}]
+  \node (a) at (0,0.7) {$000110$};
+  \node (b) at (0,-0.7) {$001001$};
+  \node[draw=lcRed,rounded corners] (r) at (5,0) {$001010$};
+  \draw[<->,thick] (a) -- node[left,font=\small] {$d=4$} (b);
+  \draw[lcRed,thick] (a) -- node[above,font=\small] {$2$} (r);
+  \draw[lcRed,thick] (b) -- node[below,font=\small] {$2$} (r);
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+خب کدی که $d$ فاصله داره:
+\begin{formula}
+\begin{align}
+\text{\lr{detect}} &= d-1\\
+\text{\lr{correct}} &= \left\lfloor\frac{d-1}{2}\right\rfloor
+\end{align}
+\end{formula}
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری: تصحیح و تشخیص هم‌زمان}
+برای تصحیح $t$ خطا و تشخیص $s\ge t$ خطا: $d\ge t+s+1$. اگر سؤال «هم‌زمان» گفت، از این رابطه استفاده کنید.
+\end{exam}
+
+\subsubsection{کد همینگ}
+
+کد همینگ فقط برای تصحیح خطا هست، برای یک خطا فقط، و در ضمن فاصله‌ی کد ۳.
+کد اولیه ۴ بیت باشه ۳ بیت اضافه، ۸ بیت باشه ۴ بیت اضافه.
+
+\begin{note}
+\boxhead{توضیح تکمیلی: همینگ توسعه‌یافته}
+با افزودن یک بیت توازن کلی، فاصله ۴ می‌شود و می‌توان یک خطا را تصحیح و هم‌زمان دو خطا را تشخیص داد.
+\end{note}
+
+مثلاً ۴ بیت؛ بیت‌های اضافه: $C_1C_2C_3$ و بیت‌های اولیه: $b_3b_5b_6b_7$.
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \t [count=\i from 0] in {c_1,c_2,b_3,c_3,b_5,b_6,b_7}{
+    \draw (\i*1.1,0) rectangle ++(1.1,0.8);
+    \node at (\i*1.1+0.55,0.4) {$\t$};
+  }
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\begin{formula}
+\begin{align}
+C_1&=\mathrm{xor}(3,5,7), & C_2&=\mathrm{xor}(3,6,7), & C_3&=\mathrm{xor}(5,6,7)\\
+d_1&=\mathrm{xor}(1,3,5,7), & d_2&=\mathrm{xor}(2,3,6,7), & d_3&=\mathrm{xor}(4,5,6,7)
+\end{align}
+ترتیب $d_3d_2d_1$ $\leftarrow$ ترتیب درست تصحیح خطا.
+\end{formula}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \t [count=\i from 1] in {C_1,C_2,{},C_3,{},{},{},C_8,{},{},{},{}}{
+    \draw (\i*0.95,0) rectangle ++(0.95,0.7);
+    \node at (\i*0.95+0.47,0.35) {$\t$};
+    \node[font=\small] at (\i*0.95+0.47,0.95) {$\i$};
+  }
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+برای ۸ بیت، $C_x$ از اونایی انتخاب میشه که توان‌های دو هستند: $2^0,2^1,2^2,2^3,\ldots$
+
+برای انتخاب مثلاً $C_1$، اونایی که «یک» دارن:
+\begin{latin}
+\begin{align*}
+3&=2+1, & 5&=4+1, & 6&=4+2, & 7&=4+2+1,\\
+9&=8+1, & 10&=8+2, & 11&=8+2+1, & 12&=8+4
+\end{align*}
+\end{latin}
+\begin{equation}
+C_1=\mathrm{xor}(3,5,7,9,11)
+\end{equation}
+
+\begin{formula}
+\boxhead{توضیح تکمیلی: سایر بیت‌ها}
+\[ C_2=\mathrm{xor}(3,6,7,10,11),\quad C_4=\mathrm{xor}(5,6,7,12),\quad C_8=\mathrm{xor}(9,10,11,12) \]
+در مثال ۷ بیتی، اندیس $C_3$ شماره‌ی ترتیبی است و در مکان ۴ قرار دارد.
+\end{formula}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (متوسط): کدگذاری داده‌ی $1011$ (به ترتیب $b_3b_5b_6b_7$) با توازن زوج}
+$C_1=1\oplus0\oplus1=0$، $C_2=1\oplus1\oplus1=1$، $C_3=0\oplus1\oplus1=0$. کلمه: $0110011$.
+\end{solved}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (سطح کنکور): دریافت $0110111$}
+$d_1=1,\;d_2=0,\;d_3=1$، پس $d_3d_2d_1=101=5$. بیت مکان ۵ را وارون می‌کنیم: $0110011$.
+
+\textbf{روش سریع:} \lr{XOR} شماره‌ی مکان‌هایی که مقدارشان ۱ است: $2\oplus3\oplus5\oplus6\oplus7=5$.
+\end{solved}
+
+\subsubsection{حداقل تعداد بیت افزونه}
+
+خب حالا یه داده $n$ بیتی داره، چند بیت حداقل باید اضافه کنیم تا یک خطا رو تصحیح کنیم؟
+\begin{formula}
+\begin{align}
+2^k-1 &\ge n+k && \text{(\rl{برای یک خطا})}\\
+2^k-1 &\ge \binom{n+k}{1}+\binom{n+k}{2} && \text{(\rl{دو خطا})}
+\end{align}
+و \ldots
+\end{formula}
+
+\begin{warning}
+\boxhead{توضیح تکمیلی}
+این رابطه (کران همینگ) \textbf{شرط لازم} است. برای یک خطا کد همینگ به آن می‌رسد، اما برای دو خطا و بیشتر، وجود کدی با کمینه‌ی $k$ تضمین نمی‌شود.
+\end{warning}
+
+\begin{center}
+\lr{\begin{tabular}{|l|cccccc|}
+\hline $n$ & 1 & 2--4 & 5--11 & 12--26 & 27--57 & 58--120\\
+\hline $k$ & 2 & 3 & 4 & 5 & 6 & 7\\ \hline
+\end{tabular}}
+\end{center}
+
+\begin{solved}
+\boxhead{مثال تکمیلی: ۴ بیت داده و تصحیح دو خطا}
+$k=5$: $31<9+36=45$.
+
+$k=6$: $63\ge10+45=55$. پس کران، حداقل ۶ بیت را الزام می‌کند.
+\end{solved}
+
+%==================================================
+\subsection{مرور پایان فصل}
+
+\subsubsection{جمع‌بندی مفاهیم اصلی}
+\begin{summary}
+\begin{itemize}
+  \item تبدیل بین مبناهای توانی با دسته‌بندی رقم‌ها انجام می‌شود.
+  \item مکمل $r$ یک واحد (کم‌ارزش‌ترین رقم) از مکمل $r-1$ بیشتر است.
+  \item سرریز علامت‌دار با $V$ و بی‌علامت با نقلی/قرض سنجیده می‌شود.
+  \item فاصله‌ی کد توان تشخیص و تصحیح خطا را تعیین می‌کند.
+\end{itemize}
+\end{summary}
+
+\subsubsection{فرمول‌های مهم}
+\begin{formula}
+\[ \lfloor\log_r x\rfloor+1,\quad \lceil n\log_t r\rceil,\quad r^n-a,\quad r^n-r^{-m}-a \]
+\[ V=C_n\oplus C_{n-1},\quad \lfloor (d-1)/2\rfloor,\quad 2^k\ge n+k+1 \]
+\end{formula}
+
+\subsubsection{تفاوت مفاهیم مشابه}
+\begin{center}
+\begin{tabular}{lll}
+\hline
+ویژگی & $C$ & $V$ \\
+\hline
+کاربرد & بی‌علامت & علامت‌دار \\
+محاسبه & $C_n$ & $C_n\oplus C_{n-1}$ \\
+\hline
+\end{tabular}
+
+\medskip
+\begin{tabular}{llll}
+\hline
+کد & فاصله & تشخیص & تصحیح \\
+\hline
+توازن & ۲ & ۱ & ۰ \\
+همینگ & ۳ & ۲ (بدون تصحیح) & ۱ \\
+همینگ توسعه‌یافته & ۴ & ۳ (بدون تصحیح) & ۱ \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{نکات و دام‌های کنکوری}
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری}
+پیش از محاسبه، سیستم نمایش، طول کلمه و نوع توازن را مشخص کنید؛ هر کدام پاسخ را تغییر می‌دهد.
+\end{exam}
+\begin{warning}
+\boxhead{نکته تکمیلی کنکوری: دام‌ها}
+\begin{itemize}
+  \item $C=1$ لزوماً به معنی سرریز علامت‌دار نیست.
+  \item قرینه‌ی $-2^{n-1}$ در $n$ بیت مکمل ۲ قابل نمایش نیست.
+  \item جایگاه بیت‌های همینگ را با شماره‌گذاری از چپِ همین جزوه بخوانید؛ سؤال ممکن است قرارداد دیگری داشته باشد.
+\end{itemize}
+\end{warning}
+
+\subsubsection{تست‌های تألیفی}
+
+\begin{exercise}
+{\bfseries تست ۱: نمایش همه‌ی اعداد ۶ رقمی مبنای ۴ در مبنای ۸ چند رقم می‌خواهد؟\par}
+\begin{itemize}
+  \setlength{\itemsep}{2pt}
+  \item[۱)] ۳
+  \item[۲)] ۴
+  \item[۳)] ۵
+  \item[۴)] ۶
+\end{itemize}
+\end{exercise}
+\begin{exercise}
+{\bfseries تست ۲: کدام جمع در ۸ بیت مکمل ۲ سرریز دارد؟\par}
+\begin{itemize}
+  \setlength{\itemsep}{2pt}
+  \item[۱)] $100+27$
+  \item[۲)] $(-64)+(-64)$
+  \item[۳)] $64+64$
+  \item[۴)] $127+(-1)$
+\end{itemize}
+\end{exercise}
+\begin{exercise}
+{\bfseries تست ۳: حداقل فاصله برای تصحیح ۲ و تشخیص هم‌زمان ۴ خطا؟\par}
+\begin{itemize}
+  \setlength{\itemsep}{2pt}
+  \item[۱)] ۵
+  \item[۲)] ۶
+  \item[۳)] ۷
+  \item[۴)] ۹
+\end{itemize}
+\end{exercise}
+\begin{exercise}
+{\bfseries تست ۴: کلمه‌ی همینگ دریافتی $0111011$ (توازن زوج، حداکثر یک خطا). مکان خطا؟\par}
+\begin{itemize}
+  \setlength{\itemsep}{2pt}
+  \item[۱)] ۲
+  \item[۲)] ۴
+  \item[۳)] ۵
+  \item[۴)] ۶
+\end{itemize}
+\end{exercise}
+\begin{exercise}
+{\bfseries تست ۵: کد گری عدد $25_{10}$؟\par}
+\begin{itemize}
+  \setlength{\itemsep}{2pt}
+  \item[۱)] $11001$
+  \item[۲)] $10101$
+  \item[۳)] $10110$
+  \item[۴)] $11101$
+\end{itemize}
+\end{exercise}
+
+\subsubsection{تمرین‌ها}
+\begin{exercise}
+\begin{enumerate}
+  \item $(7B)_{16}$ را به مبنای ۴ ببرید.
+  \item مکمل ۱۰ عدد $052000$ را بیابید.
+  \item برای داده‌ی $0110$ کلمه‌ی همینگ (توازن زوج) بسازید.
+\end{enumerate}
+\end{exercise}
+
+\subsubsection{پاسخ تشریحی}
+\begin{solved}
+\boxhead{تست ۱: گزینه‌ی ۲}
+$\lceil6\log_8 4\rceil=\lceil6\times\frac23\rceil=4$. سه رقم فقط ۹ بیت است و ۱۲ بیت لازم داریم؛ ۵ و ۶ بیش از کمینه‌اند.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۲: گزینه‌ی ۳}
+$128>127$. حاصل گزینه‌های دیگر ($127$، $-128$ و $126$) در محدوده‌اند.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۳: گزینه‌ی ۳}
+$d\ge2+4+1=7$. مقادیر ۵ و ۶ کافی نیستند و ۹ کمینه نیست.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۴: گزینه‌ی ۲}
+$d_1=0,\;d_2=0,\;d_3=1$، پس مکان $100_2=4$. وارون کردن مکان‌های ۲، ۵ یا ۶ نشانگان را صفر نمی‌کند.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۵: گزینه‌ی ۲}
+$11001\oplus01100=10101$. گزینه‌ی ۱ خود باینری است و گزینه‌های ۳ و ۴ با این رابطه سازگار نیستند.
+\end{solved}
+\begin{note}
+\boxhead{پاسخ تمرین‌ها}
+۱) $(1323)_4$
+
+۲) $948000$
+
+۳) $1100110$
+\end{note}
+
+\end{document}
