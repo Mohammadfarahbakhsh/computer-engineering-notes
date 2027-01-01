@@ -1,0 +1,1057 @@
+\documentclass[../ComputerScience.tex]{subfiles}
+
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+% کل سطر فهرست (عنوان و شماره‌ی صفحه) کلیک‌پذیر باشد
+\ifdefined\hypersetup\hypersetup{linktoc=all,bookmarksnumbered=true}\fi
+
+\begin{document}
+
+\definecolor{lcBlue}{HTML}{2F5D8A}
+\definecolor{lcTeal}{HTML}{2A7F7A}
+\definecolor{lcAmber}{HTML}{A86B12}
+\definecolor{lcRed}{HTML}{A33B3B}
+\definecolor{lcGreen}{HTML}{3F7A45}
+\definecolor{lcPurple}{HTML}{65528A}
+\definecolor{lcGray}{HTML}{55606B}
+\tcbset{lcbox/.style={colback=#1!4,colframe=#1,boxrule=0.5pt,
+  leftrule=2.5pt,rightrule=2.5pt,arc=2pt,coltitle=white,colbacktitle=#1,
+  fonttitle=\bfseries,before skip=8pt,after skip=8pt}}
+\pgfkeysifdefined{/tcb/libload/breakable}{\tcbset{lcbox/.append style={breakable}}}{}
+\providecommand{\lcbox}[3]{%
+  \ifcsname #1\endcsname\else
+    \newtcolorbox{#1}{lcbox=#3,title={#2}}%
+  \fi}
+\lcbox{definition}{تعریف}{lcBlue}
+\lcbox{note}{نکته}{lcTeal}
+\lcbox{exam}{نکته کنکوری}{lcAmber}
+\lcbox{warning}{هشدار و دام تستی}{lcRed}
+\lcbox{solved}{مثال حل‌شده}{lcGreen}
+\lcbox{exercise}{تمرین}{lcPurple}
+\lcbox{summary}{جمع‌بندی}{lcGray}
+\lcbox{formula}{فرمول مهم}{lcBlue}
+\providecommand{\boxhead}[1]{{\bfseries #1}\par\smallskip}
+\providecommand{\Ss}{\Sigma^{*}}
+\providecommand{\Sp}{\Sigma^{+}}
+\providecommand{\der}[1]{\mathrel{\overset{#1}{\Rightarrow}}}
+
+\linespread{1.5}\selectfont
+\setlength{\parskip}{6pt plus 2pt}
+\setlength{\jot}{8pt}
+
+\begin{center}
+  \lr{\begin{tikzpicture}[baseline=-0.6ex,line width=1.2pt,>=stealth]
+    \fill[lcBlue,rounded corners=6pt] (-1.15,-0.75) rectangle (1.15,0.75);
+    \draw[white] (-0.45,0) circle (0.27) (0.55,0) circle (0.3) (0.55,0) circle (0.21);
+    \draw[white,->] (-1.05,0) -- (-0.72,0);
+    \draw[white,->] (-0.18,0) -- (0.25,0);
+  \end{tikzpicture}}\hspace{0.8em}%
+  {\LARGE\bfseries\color{lcBlue} درس نظریه زبان‌ها و ماشین‌ها}\par\bigskip
+  {\LARGE\bfseries فصل اول: خلاصه‌نویسی}\par\medskip
+  {\color{lcBlue}\rule{0.6\linewidth}{1pt}}
+\end{center}
+
+% زیربخش‌ها هم در فهرست بیایند (چه مستقل، چه از فایل اصلی)
+\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
+\ifSubfilesClassLoaded{\setcounter{tocdepth}{3}\tableofcontents\clearpage}{}
+
+\section{زبان‌ها و گرامرها}
+
+\textbf{راهنما:} متن ساده و فرمول‌های آن محتوای جزوه‌ی اصلی است. مطالب افزوده با عنوان «تکمیلی» مشخص شده‌اند. تست‌ها تألیفی‌اند. نماد شروع گرامر (که در دست‌خط شبیه $\delta$ است) با $S$ نوشته شده است.
+
+\subsection{الفبا و رشته}
+\subsubsection{الفبا}
+
+\begin{definition}
+مجموعه‌ای از علامات یا نشانه‌ها را مجموعه‌ی حروف الفبای سیگما ($\Sigma$) می‌گن.
+\end{definition}
+
+ویژگی‌های سیگما: ناتهی، محدود، تجزیه‌ناپذیر.
+
+\begin{align}
+\Sigma&=\{a\} &&\Rightarrow |\Sigma|=1 && \text{(\rl{تک‌نمادی})}\\
+\Sigma&=\{a,b\} &&\Rightarrow |\Sigma|=2 && \text{(\rl{دو‌نمادی})}
+\end{align}
+
+داخل مجموعه‌ها تکرار و ترتیب مهم نیست.
+
+\subsubsection{رشته و طول آن}
+
+\begin{definition}
+رشته: به دنباله‌ای از علامات روی الفبای $\Sigma$ یک رشته گویند.
+\end{definition}
+
+برای $\Sigma=\{a,b\}$، اندازه‌ی رشته:
+\begin{align}
+u&=\text{`}aaabb\text{'} & |u|&=5\\
+v&=\text{`}bbbb\text{'} & |v|&=4\\
+w&=\text{`}bbaba\text{'} & |w|&=5
+\end{align}
+
+\textbf{رشته‌ی پوچ یا تهی $\lambda$:} رشته به طول صفر را رشته‌ی پوچ گویند. با $\varepsilon$ نیز نمایش داده می‌شود:
+\[ |\lambda|=|\varepsilon|=0 \]
+
+\subsubsection{الحاق (اتصال)}
+
+\[ u=\text{`}aba\text{'},\; v=\text{`}bb\text{'} \Rightarrow u\cdot v=\text{`}ababb\text{'} \]
+\[ |uv|=|u|+|v|,\qquad |wa|=|w|+1,\qquad uv\neq vu \]
+در رابطه‌ی وسط، $w$ یک رشته و $a\in\Sigma$ است.
+
+\begin{warning}
+\boxhead{توضیح تکمیلی}
+$uv\neq vu$ یعنی الحاق \textbf{در حالت کلی} جابه‌جایی‌پذیر نیست. برای بعضی رشته‌ها (مثل $u=aa$، $v=a$) تساوی برقرار است.
+\end{warning}
+
+\subsubsection{وارون (معکوس) و رشته‌ی آینه‌ای}
+
+\[ w=a_1a_2\cdots a_{n-1}a_n,\qquad w^R=a_na_{n-1}\cdots a_2a_1 \]
+بعضی رشته‌ها آینه‌ای (\lr{palindrome}) هستند، مثل $z=\text{`}0110\text{'}$. یه رشته آینه‌ای (متقارن) هست اگر $x=x^R$.
+\[ \lambda^R=\lambda,\qquad (xy)^R=y^Rx^R \]
+
+\begin{formula}
+تعداد رشته‌ها به طول $n$ روی الفبای دونمادی: $2^n$
+
+تعداد رشته‌های آینه‌ای به طول $n$ (دونمادی): $2^{\lceil n/2\rceil}$
+
+تعداد رشته‌های آینه‌ای به طول $n$ روی $\Sigma$: $|\Sigma|^{\lceil n/2\rceil}$
+\end{formula}
+
+\subsubsection{توان رشته (به منزله‌ی تکرار)}
+
+\[ w^0=\lambda,\qquad w^3=www,\qquad (ab)^3\neq a^3b^3,\qquad |u^n|=n\times|u| \]
+\[ u=abb \Rightarrow |u^4|=|(abb)^4|=4\times3=12 \]
+
+\subsubsection{شمارش نمادها}
+
+برای $\Sigma=\{a,b,c\}$ و $w=\text{`}aabcbaccba\text{'}$ با $|w|=10$:
+\[ |w|_a=n_a(w)=4,\qquad |w|_b=n_b(w)=3,\qquad |w|_c=3 \]
+\[ |w|=|w|_a+|w|_b+|w|_c=10 \;\Rightarrow\; |w|=\sum_{\forall x\in\Sigma}|w|_x \]
+
+\begin{solved}
+\boxhead{مثال تکمیلی (ساده)}
+برای $u=ab$ و $v=ba$: $(uv)^R=(abba)^R=abba=v^Ru^R$.
+\end{solved}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (سطح کنکور): آینه‌ای‌ها به طول ۶ روی $\{a,b,c\}$ با حداقل یک $a$}
+کل آینه‌ای‌ها $3^3=27$ و آینه‌ای‌های بدون $a$ برابر $2^3=8$ است؛ پاسخ $27-8=19$.
+
+\textbf{درس:} فقط نیمه‌ی اول رشته آزاد است.
+\end{solved}
+
+\subsection{پیشوند، پسوند و زیررشته}
+\subsubsection{تعریف‌ها}
+
+اگر $w=xyz$ باشد:
+\begin{align}
+x=\lambda &\Rightarrow y \text{ \rl{یک پیشوند است}}\\
+x=\lambda,\; y\neq w &\Rightarrow y \text{ \rl{یک پیشوند محض است}}\\
+z=\lambda &\Rightarrow y \text{ \rl{یک پسوند است}}\\
+z=\lambda,\; y\neq w &\Rightarrow y \text{ \rl{یک پسوند محض است}}
+\end{align}
+
+برای $w=abc$:
+
+پسوندها: $\lambda,\;c,\;bc,\;abc$
+
+پیشوندها: $\lambda,\;a,\;ab,\;abc$
+
+زیررشته‌ها: $\lambda,\;a,\;b,\;c,\;ab,\;bc,\;abc$
+
+پیشوندها، پسوندها و زیررشته‌های محض (سره) آن‌هایی‌اند که به اندازه‌ی خود رشته نیستند (خود رشته کنار گذاشته می‌شود).
+
+\subsubsection{تعداد زیررشته‌ها}
+
+\begin{formula}
+برای رشته‌ی $w$ به طول $n$:
+\[ n+1\;\le\; \text{\rl{تعداد زیررشته‌های متمایز}} \;\le\; \frac{n(n+1)}{2}+1 \]
+\end{formula}
+
+مثلاً برای $w=aaaaa$ ($n=|w|=5$) تعداد پیشوندها، پسوندها و زیررشته‌ها با یکدیگر برابر و برابر $n+1=6$ است. در حالی که تعداد زیررشته‌ها برای $w=abc$ ($n=|w|=3$) برابر $\frac{n(n+1)}{2}+1=7$ است.
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری}
+کران بالا وقتی قطعی به دست می‌آید که همه‌ی نمادها متفاوت باشند (شرط کافی). کران پایین وقتی که رشته تکرار یک نماد باشد. با الفبای کوچک و $n$ بزرگ، کران بالا دست‌نیافتنی است و باید زیررشته‌ها را به تفکیک طول شمرد.
+\end{exam}
+
+\begin{solved}
+\boxhead{مثال تکمیلی (متوسط): زیررشته‌های متمایز $aab$}
+$\lambda,\;a,\;b,\;aa,\;ab,\;aab$ ؛ یعنی ۶ تا.
+\end{solved}
+
+\subsection{\texorpdfstring{مجموعه‌ی توانی، $\Sigma^*$ و $\Sigma^+$}{مجموعه توانی، سیگما استار و سیگما پلاس}}
+\subsubsection{مجموعه‌ی توانی}
+
+برای مجموعه‌ی $A$ با $n$ عضو: $2^n$ زیرمجموعه داریم و $2^n-1$ عضو از $P(A)$ زیرمجموعه‌ی محض $A$ هستند.
+
+\subsubsection{\texorpdfstring{توان‌های الفبا}{توان‌های الفبا}}
+
+برای $\Sigma=\{a,b\}$:
+\[ \{\lambda\}\neq\{\,\}=\emptyset,\qquad |\{\lambda\}|=1,\qquad |\{\,\}|=0 \]
+\[ \Sigma^0=\{\lambda\},\qquad \Sigma^1=\{a,b\}\quad(\text{\rl{تمام رشته‌ها به طول ۱}}) \]
+\[ \Sigma^2=\Sigma\Sigma=\{aa,bb,ba,ab\} \]
+\begin{align*}
+\Sigma^3&=\Sigma^2\Sigma=\Sigma\Sigma^2\\
+&=\{aaa,aab,aba,abb,baa,bab,bba,bbb\}
+\end{align*}
+\[ \Sigma^n=\underbrace{\Sigma\Sigma\cdots\Sigma}_{n}\quad\text{(\rl{تمام رشته‌های به طول }$n$)} \]
+\[ |\Sigma|=2\Rightarrow |\Sigma^n|=|\Sigma|^n=2^n \]
+
+\textbf{تعریف برگشتی:}
+\[ \Sigma^n=\begin{cases}\Sigma^{n-1}\cdot\Sigma & n\ge1\\ \{\lambda\} & n=0\end{cases} \]
+
+\subsubsection{\texorpdfstring{$\Sigma^*$ و $\Sigma^+$}{سیگما استار و سیگما پلاس}}
+
+\begin{formula}
+\begin{align}
+\Ss&=\bigcup_{i=0}^{\infty}\Sigma^i=\Sigma^0\cup\Sigma^1\cup\Sigma^2\cup\cdots\\
+\Sp&=\bigcup_{i=1}^{\infty}\Sigma^i=\Sigma^1\cup\Sigma^2\cup\Sigma^3\cup\cdots\\
+\Ss&=\Sp\cup\{\lambda\},\qquad \Sp=\Ss-\{\lambda\}
+\end{align}
+\end{formula}
+
+پس $\Ss$ مجموعه‌ی تمامی رشته‌ها روی الفبای $\Sigma$ می‌باشد؛ به تعبیری $\Ss$ مجموعه‌ی مرجع (\lr{universal set}) است.
+
+\subsection{زبان}
+\subsubsection{تعریف و مثال‌ها}
+
+\begin{definition}
+زبان (\lr{Language}): به مجموعه‌ای از رشته‌ها روی الفبای $\Sigma$ یک زبان گویند.
+\end{definition}
+
+با $\Sigma=\{a,b\}$ و $|\Sigma|=2$:
+\begin{align}
+L_1&=\{aa,ab,ba,bb\}=\Sigma^2\subsetneq\Ss && \text{(\rl{محدود})}\\
+L_2&=\{aaa,aba,bab,bbb\}\subsetneq\Sigma^3\subsetneq\Ss && \text{(\rl{محدود})}\\
+L_3&=\{a,aaa,aaaaa,\ldots\}=\{a^1,a^3,a^5,\ldots\}=\{a^{2n+1}\mid n\ge0\} && \text{(\rl{نامتناهی})}\\
+L_4&=\{\lambda,ab,aabb,aaabbb,\ldots\}=\{a^nb^n\mid n\ge0\}\subseteq\Ss
+\end{align}
+
+زبان یا متناهی (محدود) است، مانند $L_2$ با $|L_2|=4$؛ یا نامتناهی (نامحدود)، مانند $L_3$ با $|L_3|=\infty$.
+
+\[ L-\Ss=\emptyset,\qquad A-\overline{A}^{\,*}=\emptyset \qquad (\Sigma=\{a,b,c\}) \]
+
+\begin{warning}
+\boxhead{توضیح تکمیلی: احتمال خطا یا ابهام در منبع}
+رابطه‌ی دوم به شکلی که خوانده می‌شود در حالت کلی درست نیست: اگر $A=\Ss$ آنگاه $\overline{A}^{\,*}=\{\lambda\}$ و تفاضل ناتهی است. رابطه‌ی همیشه درست $A-A^*=\emptyset$ است، چون $A\subseteq A^*$.
+\end{warning}
+
+\subsubsection{مجموعه‌ی همه‌ی زبان‌ها}
+
+\begin{align*}
+P(\Ss)=2^{\Ss}=\{&\emptyset,\{\lambda\},\Sigma,\Sigma^2,\{a^{2n}:n\ge0\},\{a^{2n}:n\ge1\},\\
+&\Sigma^3,\Ss,\Sp,\ldots\}
+\end{align*}
+\[ 2^{\Ss}=\{L: L\subseteq\Ss\} \]
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \draw[thick] (0,0) rectangle (5,2.4);
+  \draw[thick,fill=lcBlue!10] (2.5,1.2) circle (0.55) node {$A$};
+  \node at (0.9,1.1) {$L_2$}; \node at (4,0.7) {$L_1$};
+  \node at (1,1.9) {$\ldots$}; \node at (4.1,1.8) {$\ldots$};
+  \node at (5.35,0.1) {$M$};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\begin{note}
+\boxhead{نکته تکمیلی: شمارایی}
+$\Ss$ نامتناهی شماراست، ولی $2^{\Ss}$ ناشماراست. چون تعداد گرامرها شماراست، زبان‌هایی وجود دارند که هیچ گرامری آن‌ها را تولید نمی‌کند.
+\end{note}
+
+\subsection{عملگرها روی زبان‌ها}
+\subsubsection{عملگرهای مجموعه‌ای}
+
+\begin{align*}
+&A\cap\overline{A}=\emptyset, \quad L\cap\overline{L}=\emptyset, \quad A\subseteq B\Rightarrow A-B=\emptyset\\
+&L_1-L_2=L_1\cap\overline{L_2}\\
+&L^R=\{w^R: w\in L\}\\
+&\overline{L}=L^c=\Ss-L\\
+&L\cup\overline{L}=\Ss \quad(\text{$L$ \rl{یا} $\overline{L}$ \rl{نامتناهی است}})\\
+&|L_1\cup L_2|=|L_1|+|L_2|-|L_1\cap L_2|\\
+&|L_1\cdot L_2|\le|L_1|\times|L_2|
+\end{align*}
+
+\begin{solved}
+\boxhead{مثال تکمیلی: چرا در الحاق «کوچک‌تر یا مساوی»؟}
+$\{a,aa\}\{a,aa\}=\{aa,aaa,aaaa\}$ ؛ سه عضو، نه چهار، چون $aaa$ از دو راه ساخته می‌شود.
+\end{solved}
+
+\subsubsection{توان زبان}
+
+اگر $\Sigma=\{a,b\}$ و $L\subseteq\Ss$، آنگاه $L^3=L\cdot L\cdot L$. مثلاً اگر بخواهیم در قالب یک مجموعه بگذاریم، برای $L=\{a^nb^n \mid n\ge0\}$:
+\[ L^3=\{a^nb^n\}\{a^nb^n\}\{a^nb^n\}=\{a^ib^ia^jb^ja^kb^k\mid i,j,k\ge0\} \]
+
+\begin{warning}
+\boxhead{دام تستی تکمیلی}
+اندیس هر تکرار \textbf{مستقل} است. $L^3$ با $\{a^nb^na^nb^na^nb^n\}$ فرق دارد.
+\end{warning}
+
+\subsubsection{\texorpdfstring{ستاره‌ی کلین $L^*$}{ستاره کلین}}
+
+\[ L^*=\bigcup_{i=0}^{\infty}L^i=L^0\cup L^1\cup L^2\cup\cdots,\qquad L\subseteq L^*,\quad \lambda\in L^* \]
+\[ L=\{aa,bb\}:\quad L^*=\{\lambda,aa,bb,aaaa,aabb,bbaa,bbbb,\ldots\}\quad(\text{\rl{نامتناهی}}) \]
+
+\[ w=aa\,|\,aa\,|\,bb\,|\,bb\,|\,aa\,|\,bb\in L^6 \Rightarrow L^6\subseteq L^* \]
+از هر $L$ یه رشته برداشته‌ایم.
+
+آیا $w=a^{10}b^{20}a^{30}b^{10}$ جزء $L^*$ است؟ بله:
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+  \foreach \x/\t/\d in {0/{a^{10}}/{5\times aa},2.4/{b^{20}}/{10\times bb},4.8/{a^{30}}/{15\times aa},7.2/{b^{10}}/{5\times bb}}{
+    \node (t) at (\x,1.2) {$\t$};
+    \node (d) at (\x,0) {$\d$};
+    \draw[->,lcBlue,thick] (t) -- (d);
+  }
+  \node at (3.6,-0.9) {$w\in L^{35}\subseteq L^{*}$};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\[ L_1=\emptyset \Rightarrow L_1^*=\{\lambda\},\qquad L_2=\{\lambda\}\Rightarrow L_2^*=\{\lambda\}\qquad(\text{\rl{هر دو متناهی}}) \]
+
+پس اگه در زبان $L$ حداقل یک رشته‌ی غیرپوچ (ناتهی) روی الفبای $\Sigma$ باشد، آنگاه $L^*$ لزوماً نامتناهی است. مهم نیست خود $L$ چی باشد: $L=\{aa,\ldots\}\Rightarrow |L^*|=\infty$.
+
+فقط برای دو زبان ($L_1,L_2$ فوق)، «$L^*$ لزوماً نامتناهی است».
+
+\begin{warning}
+\boxhead{توضیح تکمیلی: احتمال خطا در منبع}
+جمله‌ی بالا با متن منبع نقل شده، اما ظاهراً یک «نه» کم دارد. درست آن است: فقط برای $L=\emptyset$ و $L=\{\lambda\}$، زبان $L^*$ \textbf{متناهی} است.
+\end{warning}
+
+\subsubsection{\texorpdfstring{بستار مثبت $L^+$}{بستار مثبت}}
+
+\[ L^+=\bigcup_{i=1}^{\infty}L^i=L^1\cup L^2\cup L^3\cup\cdots \]
+\begin{align*}
+L=\{aa,bb\}&\Rightarrow L^+=L^*-\{\lambda\}\\
+L=\{\lambda,aa\}&\Rightarrow L^+=L^*=\{a^{2n}\mid n\ge0\}
+\end{align*}
+\begin{formula}
+\begin{align*}
+\emptyset^*&=\{\lambda\}, & \emptyset^+&=\emptyset, & LL^*=L^*L&=L^+\\
+\{\lambda\}^*&=\{\lambda\}, & \{\lambda\}^+&=\{\lambda\}\\
+L\cdot\{\lambda\}&=\{\lambda\}\cdot L=L, & L\cdot\emptyset&=\emptyset\cdot L=\emptyset
+\end{align*}
+\end{formula}
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری}
+$\lambda\in L^+$ اگر و فقط اگر $\lambda\in L$. پس رابطه‌ی $L^+=L^*-\{\lambda\}$ فقط وقتی درست است که $\lambda\notin L$.
+\end{exam}
+
+\subsubsection{\texorpdfstring{$|L^n|$ و $|L|^n$}{اندازه توان زبان}}
+
+در حالت کلی $|L^n|\neq|L|^n$:
+
+$L=\{aa,bb\}\Rightarrow |L^n|=|L|^n=2^n$
+
+$L=\{\lambda,a\}\Rightarrow L^n=\{a^n\mid n\ge0\}$ و $|L^n|=n+1\neq 2^n$
+
+\begin{warning}
+\boxhead{توضیح تکمیلی: دقت در نمادگذاری منبع}
+برای $n$ ثابت، نوشتار دقیق $L^n=\{a^i\mid 0\le i\le n\}$ است. تساوی $n+1=2^n$ هم در $n=0,1$ رخ می‌دهد؛ منظور این است که «همیشه» برابر نیستند.
+\end{warning}
+
+\subsubsection{مکمل و بستار}
+
+زبانی وجود ندارد که در تساوی $\overline{L^*}=(\overline{L})^*$ صدق کند، چون $\lambda\notin\overline{L^*}$ ولی $\lambda\in(\overline{L})^*$.
+
+ولی برای $\overline{L^+}=(\overline{L})^+$ زبان‌هایی صدق می‌کنند، مثل: $L=\emptyset$، $L=\{\lambda\}$، $L=\Ss$.
+
+\subsubsection{قوانین وارون و بستار}
+\begin{formula}
+\begin{align*}
+(L^*)^R&=(L^R)^*\\
+(L_1\cup L_2)^R&=L_1^R\cup L_2^R\\
+(L_1\cap L_2)^R&=L_1^R\cap L_2^R\\
+(L_1-L_2)^R&=L_1^R-L_2^R\\
+(L^*)^+&=(L^+)^*=(L^*)^*=L^*\\
+(L^+)^+&=L^+,\qquad ((L^+)^+)^*=L^*
+\end{align*}
+\end{formula}
+
+\begin{note}
+\boxhead{نکته تکمیلی}
+در الحاق ترتیب برعکس می‌شود: $(L_1L_2)^R=L_2^RL_1^R$.
+\end{note}
+
+\subsubsection{رابطه‌ی زیرمجموعه بودن}
+
+اگر $L_1\subseteq L_2$ آنگاه:
+\[ L_1^*\subseteq L_2^*,\qquad L_1^+\subseteq L_2^+,\qquad L_1^n\subseteq L_2^n \]
+\[ L_1L_3\subseteq L_2L_3,\qquad L_3L_1\subseteq L_3L_2 \]
+ولی $L_1^*\subseteq L_2^* \not\Rightarrow L_1\subseteq L_2$.
+
+مثال: $L_1=\{a^4\}$، $L_2=\{a^2\}$؛ $L_1^*=\{a^{4k}\}$ و $L_2^*=\{a^{2k}\}$. داریم $L_1^*\subseteq L_2^*$ ولی $L_1\not\subseteq L_2$.
+
+\subsubsection{نابرابری‌های مهم}
+به‌طور کلی داریم:
+\begin{align*}
+(L_1-L_2)^*&\neq L_1^*-L_2^*\\
+(L_1\cap L_2)^*&\neq L_1^*\cap L_2^*, & (L_1\cap L_2)^*&\subseteq L_1^*\cap L_2^*\\
+(L_1\cup L_2)^*&\neq L_1^*\cup L_2^*, & L_1^*\cup L_2^*&\subseteq (L_1\cup L_2)^*\\
+(L_1L_2)^*&\neq L_1^*L_2^*\\
+L_1(L_2\cap L_3)&\subseteq L_1L_2\cap L_1L_3\\
+(L_2\cap L_3)L_1&\subseteq L_2L_1\cap L_3L_1
+\end{align*}
+
+\begin{solved}
+\boxhead{مثال تکمیلی: مثال‌های نقض}
+برای $L_1=\{a\}$، $L_2=\{aa\}$: $(L_1\cap L_2)^*=\{\lambda\}$ ولی $L_1^*\cap L_2^*=\{aa\}^*$.
+
+برای $L_1=\{a\}$، $L_2=\{b\}$: $ab\in(L_1\cup L_2)^*$ ولی در $L_1^*\cup L_2^*$ نیست؛ و $(ab)^*\neq a^*b^*$.
+
+برای $L_1=\{a,ab\}$، $L_2=\{bc\}$، $L_3=\{c\}$: سمت چپ $\emptyset$ و سمت راست $\{abc\}$ است.
+\end{solved}
+
+\subsection{زبان‌های آزاد از پیشوند و پسوند}
+\subsubsection{آزاد از پیشوند (\lr{prefix-free})}
+
+\begin{definition}
+زبان $L$ روی الفبای $\Sigma$ آزاد از پیشوند است اگر هیچ رشته‌ای از زبان پیشوند رشته‌ی دیگری از زبان نباشد.
+\end{definition}
+\[ (x,\,xy\in L\Rightarrow y=\lambda)\;\equiv\; L\cap L\Sp=\emptyset \]
+
+$L=\{aa,bb\}$: آزاد از پیشوند است ($L\cap L\Sp=\emptyset$).
+
+$L=\{a,ab\}$ و $L=\{\lambda,aa\}$: آزاد از پیشوند نیستند ($L\cap L\Sp\neq\emptyset$). چرا؟ چون همه‌ی رشته‌ها هم پیشوند $\lambda$ دارند و هم پسوند $\lambda$.
+
+\subsubsection{آزاد از پسوند (\lr{postfix-free / suffix-free})}
+
+\[ (x,\,yx\in L\Rightarrow y=\lambda)\;\equiv\; L\cap\Sp L=\emptyset \]
+
+$L=\{aa,bb\}$: بله.
+
+$L=\{\lambda,a\}$: خیر.
+
+$L=\{a,bba\}$: خیر.
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری}
+اگر $\lambda\in L$، تنها حالت آزاد از پیشوند (یا پسوند) $L=\{\lambda\}$ است. همچنین $L$ آزاد از پسوند است اگر و فقط اگر $L^R$ آزاد از پیشوند باشد.
+\end{exam}
+
+\subsection{گرامر}
+\subsubsection{تعریف صوری}
+
+\begin{definition}
+گرامر: یه ابزار برای توصیف رسمی زبان.
+\[ G=\langle V,T,S,P\rangle \]
+$V$: مجموعه‌ی متغیرها (با $N$ نمایش داده می‌شه).
+
+$T$: مجموعه‌ی پایانه‌ها.
+
+$S$: نماد شروع (سرترم).
+
+$P$: مجموعه‌ی قواعد تولید به شکل $\alpha\to\beta$ (\lr{lhs $\to$ rhs}).
+\end{definition}
+
+\[ V=\{S,A,B\},\quad T=\{a,b\} \]
+\[ P=\{S\to AB,\; A\to aaA,\; A\to\lambda,\; B\to bbB,\; B\to\lambda\} \]
+یا به شکل ساده‌تر:
+\begin{latin}
+\begin{align*}
+S&\to AB\\
+A&\to aaA\mid\lambda\\
+B&\to bbB\mid\lambda
+\end{align*}
+\end{latin}
+هر گرامر مولد یه زبان (مجموعه‌ای از رشته‌ها) می‌باشد.
+
+\subsubsection{اشتقاق (جایگزینی)}
+
+$\Rightarrow$: اشتقاق طی یه مرحله (گام). اشتقاق‌های قانون‌مند: چپ (\lr{LMD}) و راست (\lr{RMD}).
+
+برای $w=aaaabb$، \lr{LMD}:
+\begin{align*}
+S&\Rightarrow AB\Rightarrow aaAB\Rightarrow aaaaAB\Rightarrow aaaaB\\
+&\Rightarrow aaaabbB\Rightarrow aaaabb\in L(G)
+\end{align*}
+ابتدا چپ‌ترین متغیر باز می‌شه. بعد $A$ باید پوچ بشه و در آخر $B$ باید پوچ بشه. $a^4b^2$ را \textbf{رشته یا جمله} می‌گیم.
+
+\lr{RMD}:
+\begin{align*}
+S&\Rightarrow AB\Rightarrow AbbB\;\der{B\to\lambda}\;Abb\Rightarrow aaAbb\\
+&\Rightarrow aaaaAbb\;\der{A\to\lambda}\;aaaabb
+\end{align*}
+ابتدا راست‌ترین متغیر باز می‌شه و اینجا باید متغیر پوچ بشود. به صورت‌های میانی مثل $AbbB$ و $aaaaAbb$ \textbf{فرم جمله‌ای (شبه‌جمله)} می‌گیم.
+
+\begin{center}
+\begin{tabular}{|c|l|}
+\hline نماد & معنی\\ \hline
+$\Rightarrow$ & اشتقاق طی یک گام\\
+$\der{*}$ & اشتقاق طی صفر گام یا بیشتر\\
+$\der{+}$ & اشتقاق طی یک گام یا بیشتر\\
+$\der{n}$ & اشتقاق طی $n$ گام\\ \hline
+\end{tabular}
+\end{center}
+\[ S\der{*}a^4b^2,\quad S\der{+}a^4b^2,\quad S\der{6}a^4b^2,\quad S\der{*}S,\qquad w=a^4b^2\in L(G) \]
+
+\subsubsection{زبان گرامر و فرم‌های جمله‌ای}
+\begin{formula}
+تعریف رسمی زبان گرامری به نام $G$:
+\[ L(G)=\{w\in T^*\mid S\der{*}w\} \]
+(با $\der{+}$ هم می‌توان نوشت.) مجموعه‌ی تمام شبه‌جملات قابل تولید توسط $G$:
+\[ SF(G)=\{w\in(V\cup T)^*\mid S\der{*}w\} \]
+\end{formula}
+
+قاعده‌ی بازگشتی: $A\to aaA$. شرط توقف: $A\to\lambda$.
+
+\subsubsection{استخراج زبان گرامر}
+
+چند تا رشته از کوچک‌ترین (کف) رشته‌ها توسط گرامر داده‌شده تولید می‌کنیم و الگوی کلی رشته‌های قابل تولید رو تشخیص بدیم (با عمل اشتقاق).
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}[>=stealth,scale=0.95]
+  \node (s) at (0,0) {$S$};
+  \node (ab) at (1.4,0) {$AB$};
+  \node (a2) at (3.3,0.5) {$aaAB$};
+  \node (b) at (2.2,-1.5) {$B$};
+  \node (a4) at (5.6,1.3) {$a^4AB$};
+  \node (ab2) at (5.3,-0.4) {$a^2B$};
+  \node (a6) at (8,1.9) {$a^6AB$};
+  \node (ab4) at (8,0.5) {$a^4B$};
+  \node (a8) at (10.6,2.3) {$a^8AB\ \cdots$};
+  \node (ab6) at (10.6,1) {$a^6B$};
+  \node (l2) at (7.4,-0.4) {$a^2$};
+  \node (m) at (7.4,-1.3) {$a^2b^2B$};
+  \node (m1) at (9.8,-0.9) {$a^2b^2$};
+  \node (m2) at (9.8,-1.8) {$a^2b^4B$};
+  \node (bb) at (3.8,-1.5) {$bbB$};
+  \node (b4) at (5.8,-2.4) {$b^4B$};
+  \node (b6) at (8,-3.2) {$b^6B$};
+  \node (e) at (2.2,-2.9) {$\lambda$};
+  \node (e2) at (3.8,-2.9) {$b^2$};
+  \node (e4) at (5.8,-3.6) {$b^4$};
+  \foreach \u/\v in {s/ab,ab/a2,ab/b,a2/a4,a2/ab2,a4/a6,a4/ab4,a6/a8,a6/ab6,ab2/l2,ab2/m,m/m1,m/m2,b/bb,b/e,bb/b4,bb/e2,b4/b6,b4/e4}
+    \draw[->,lcBlue] (\u) -- (\v);
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\[ L(G)=\{\lambda,a^2,b^2,a^2b^2,a^4,b^4,a^6,\ldots\}=\{a^{2n}b^{2m}\mid n,m\ge0\} \]
+
+با عمل اشتقاق سعی می‌کنیم به الگوی کلی برسیم:
+\begin{align*}
+S&\Rightarrow AB\Rightarrow a^2AB\Rightarrow(a^2)^2AB\Rightarrow\cdots\Rightarrow(a^2)^nAB\\
+&\Rightarrow a^{2n}B\Rightarrow a^{2n}b^2B\Rightarrow a^{2n}(b^2)^2B\Rightarrow\cdots\Rightarrow a^{2n}(b^2)^mB\\
+&\Rightarrow a^{2n}b^{2m}
+\end{align*}
+
+\lr{LMD} با تعداد گام:
+\[ S\der{1}AB\der{n}a^{2n}AB\der{1}a^{2n}B\der{m}a^{2n}b^{2m}B\der{1}a^{2n}b^{2m} \]
+گام سوم با $A\to\lambda$ و گام آخر با $B\to\lambda$ است.
+
+\begin{formula}
+تعداد کل گام‌ها: $n+m+3$
+\end{formula}
+برای $w=a^4b^2$ ($n=2,\;m=1$): تعداد گام‌ها $2+1+3=6$.
+
+\subsubsection{گرامرهای معادل}
+دو گرامر $G$ و $\hat{G}$ معادلند اگر زبان یکسانی تولید کنند: $L(G)=L(\hat{G})$.
+
+\subsection{انواع گرامرها}
+
+\begin{center}
+\begin{tabular}{|c|l|l|}
+\hline نوع & نام & انگلیسی\\ \hline
+۳ & منظم (باقاعده) & \lr{regular}\\
+۲ & مستقل از متن & \lr{context-free}\\
+۱ & حساس (وابسته) به متن & \lr{context-sensitive}\\
+۰ & بدون محدودیت (دلخواه) & \lr{unrestricted}\\ \hline
+\end{tabular}
+\end{center}
+
+\subsubsection{گرامر منظم}
+شرط: $|lhs|=1$ و $lhs\in V$. با $A,B\in V$ و $x\in T^*$:
+
+خطی راست: $A\to xB$ \ یا \ $A\to x$
+
+خطی چپ: $A\to Bx$ \ یا \ $A\to x$
+
+\textbf{مثال $G_1$} (خطی راست و منظم)، با $T=\Sigma=\{a,b\}$:
+\[ A\to aA,\; A\to bA,\; A\to\lambda \quad\equiv\quad A\to aA\mid bA\mid\lambda \]
+\[ L(G_1)=\Ss=\{a,b\}^* \]
+
+\textbf{مثال $G_2$:}
+\[ S\to aaS\mid aB \qquad(\text{\rl{خطی راست}}) \]
+\[ B\to Bbb\mid b \qquad(\text{\rl{خطی چپ}}) \]
+\[ L(G_2)=\{a^{2n+1}b^{2m+1}:n,m\ge0\}=\{a^nb^m\mid n,m \text{ is odd}\} \]
+گرامر منظم نیست ولی یک گرامر خطی است.
+
+\begin{warning}
+\boxhead{توضیح تکمیلی}
+در دست‌خط اینجا $L(G_4)$ نوشته شده که منظور $L(G_2)$ است. مخلوط کردن قواعد خطی راست و چپ، گرامر را نامنظم می‌کند؛ ولی \textbf{زبان} تولیدی می‌تواند منظم باشد، همان‌طور که اینجا هست.
+\end{warning}
+
+\subsubsection{گرامر خطی}
+شرط: $|lhs|=1$ و $lhs\in V$. با $A,B\in V$ و $x_1,x_2\in T^*$:
+\[ A\to x_1Bx_2,\qquad A\to x_1 \]
+یعنی در \lr{rhs} حداکثر یک متغیر داریم.
+
+هر گرامر منظم یه گرامر خطی است، ولی هر گرامر خطی یه گرامر منظم نیست.
+\[ G_3:\; S\to aSb\mid\lambda \quad\Rightarrow\quad L(G_3)=\{a^nb^n\mid n\ge0\} \]
+منظم نیست ولی خطی است.
+
+برای هر گرامر خطی راست لزوماً یک گرامر خطی چپ معادل وجود دارد و بالعکس.
+
+\subsubsection{گرامر مستقل از متن (\lr{CFG})}
+شرط: $|lhs|=1$ و $lhs\in V$.
+\[ A\to\alpha,\quad A\in V,\quad \alpha\in(V\cup T)^* \quad(\text{\rl{هر ترکیبی از متغیرها و پایانه‌ها}}) \]
+
+\begin{latin}
+\begin{align*}
+G_{10}:\quad S&\to AB\\
+A&\to aAb\mid\lambda &&\Rightarrow\{a^nb^n\}\\
+B&\to dBcc\mid\lambda &&\Rightarrow\{d^nc^{2n}\}
+\end{align*}
+\end{latin}
+گرامر مستقل از متن است ولی خطی نیست، چون دو تا متغیر دارد.
+\[ L(G_{10})=\{a^nb^n\}\{d^nc^{2n}\}=\{a^lb^ld^mc^{2m}\mid l,m\ge0\} \]
+
+\begin{latin}
+\begin{align*}
+G_{11}:\quad S&\to BB\\
+B&\to aBb\mid\lambda
+\end{align*}
+\end{latin}
+\[ L(G_{11})=\{a^nb^n\}\{a^nb^n\}=\{a^ib^ia^jb^j: i,j\ge0\} \]
+یک \lr{CFG} هست ولی خطی نیست.
+
+\subsubsection{گرامر حساس به متن (\lr{CSG})}
+\[ \alpha\to\beta,\quad \alpha\in(V\cup T)^+,\quad \beta\in(V\cup T)^*,\quad |\alpha|\le|\beta| \]
+($\beta$ می‌تونه از $(V\cup T)^+$ باشه.) قاعده‌ی $A\to\lambda$ مجاز نیست، چون محدودیت طول نقض می‌شود.
+
+\begin{note}
+\boxhead{توضیح تکمیلی}
+چون $|\beta|\ge|\alpha|\ge1$، در عمل $\beta\in(V\cup T)^+$ است. در تعریف متعارف، سمت چپ حداقل یک متغیر نیز دارد.
+\end{note}
+
+\begin{latin}
+\begin{align*}
+G_1:\quad S&\to aXbc\mid abc\\
+Xb&\to bX\\
+Xc&\to Ybcc\\
+bY&\to Yb\\
+aY&\to aa\mid aaX
+\end{align*}
+\end{latin}
+یک \lr{CSG} هست ولی \lr{CFG} نیست، چون در \lr{CFG} در \lr{lhs} فقط یه متغیر داریم.
+
+\begin{align*}
+S&\Rightarrow abc\\
+S&\Rightarrow aXbc\Rightarrow abXc\Rightarrow abYbcc\Rightarrow aYbbcc\\
+&\Rightarrow aabbcc\\
+aYbbcc&\Rightarrow aaXbbcc\der{2}aabbXcc\Rightarrow aabbYbccc\\
+&\der{2}aaYbbbccc\Rightarrow aaaXbbbccc\der{*}\cdots\\
+aaYbbbccc&\Rightarrow aaabbbccc
+\end{align*}
+\[ L(G_1)=\{a^nb^nc^n\mid n\ge1\}\quad(\text{\rl{یک }\lr{CSL}\rl{ است}}) \]
+
+\textbf{اثبات الگو (گام استقرایی):}
+\begin{align*}
+S&\der{*}a^nXb^nc^n\;\der{n}\;a^nb^nXc\,c^{n-1} &&(Xb\to bX)\\
+&\Rightarrow a^nb^nYbc^{n+1}\;\der{n}\;a^{n-1}aYb^{n+1}c^{n+1} &&(bY\to Yb)\\
+&\Rightarrow a^{n+1}Xb^{n+1}c^{n+1}
+\end{align*}
+
+فرم‌های قابل تولید:
+
+$S\der{*}a^{n+1}Xb^{n+1}c^{n+1}$ \ $\checkmark$
+
+$S\der{*}a^nYb^{n+1}c^{n+1}$ \ $\checkmark$
+
+$S\der{*}a^nb^nXc^n$ \ $\checkmark$
+
+$S\der{*}a^nb^nc^n$ \ $\checkmark$
+
+فرم $a^nXb^{n+1}c^{n+1}$ قابل تولید (قبول) نیست.
+
+\subsubsection{گرامر بدون محدودیت (نوع صفر، گرامر صوری)}
+\[ \alpha\to\beta,\quad\alpha\in(V\cup T)^+,\quad\beta\in(V\cup T)^* \]
+\begin{latin}
+\begin{align*}
+G_1:\quad S&\to ABD\\
+AB&\to b\\
+bD&\to bbbbD\mid\lambda
+\end{align*}
+\end{latin}
+\begin{align*}
+S&\Rightarrow ABD\Rightarrow bD\Rightarrow bbbbD\Rightarrow b^3b^3bD=(b^3)^2bD\\
+&\Rightarrow\cdots\Rightarrow(b^3)^nbD\Rightarrow b^{3n}\qquad(n\ge0)
+\end{align*}
+\[ L(G_1)=\{b^{3n}\mid n\ge0\} \]
+یک گرامر بدون محدودیت است و از نوع \lr{CSG} نیست، چون در آخر می‌ره به $\lambda$ و محدودیت غیرکاهشی نقض می‌شه.
+
+\begin{exam}
+\boxhead{نکته تکمیلی کنکوری: نوع گرامر در برابر نوع زبان}
+گرامر بالا نوع صفر است، ولی زبانش $(bbb)^*$ \textbf{منظم} است. سؤال «نوع گرامر» را از قواعد، و سؤال «نوع زبان» را از محدودترین گرامر ممکن پاسخ دهید.
+\end{exam}
+
+\subsection{رده‌های زبان}
+\subsubsection{زبان‌های منظم}
+زبان $L$ منظم است اگر با استفاده از یک گرامر منظم قابل تولید باشد. با $\Sigma=\{a,b\}$:
+\begin{align*}
+L_1&=\{w\in\{a,b\}^*:|w|\ge2\}=\Sigma^2\Ss=\Ss\Sigma^2=\Sigma\Ss\Sigma\\
+&=\Sp\Sigma=\Sigma\Sp
+\end{align*}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \draw (0,0) rectangle (1,0.7); \draw (1,0) rectangle (4,0.7);
+  \node at (2.5,0.35) {$A$};
+  \node[align=center] at (0.5,-1) {$aa$\\$bb$\\$ab$\\$ba$};
+  \draw[->] (0.5,0) -- (0.5,-0.35);
+\end{tikzpicture}
+\end{center}
+\end{latin}
+گرامر منظم خطی راست:
+\begin{latin}
+\begin{align*}
+G_1:\quad S&\to aaA\mid abA\mid baA\mid bbA\\
+A&\to aA\mid bA\mid\lambda
+\end{align*}
+\end{latin}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \draw (0,0) rectangle (3,0.7); \draw (3,0) rectangle (4,0.7);
+  \node at (1.5,0.35) {$B$};
+  \node[align=center] at (3.5,1.8) {$aa$\\$bb$\\$ba$\\$ab$};
+  \draw[->] (3.5,0.7) -- (3.5,0.95);
+\end{tikzpicture}
+\end{center}
+\end{latin}
+گرامر منظم (خطی چپ):
+\begin{latin}
+\begin{align*}
+\hat{G}_1:\quad S&\to Baa\mid Bab\mid Bba\mid Bbb\\
+B&\to Ba\mid Bb\mid\lambda
+\end{align*}
+\end{latin}
+
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \draw (0,0) rectangle (0.8,0.7); \draw (0.8,0) rectangle (3.2,0.7); \draw (3.2,0) rectangle (4,0.7);
+  \node at (2,0.35) {$A$};
+  \node at (0.4,-0.4) {$a/b$}; \node at (3.6,-0.4) {$a/b$};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+گرامر خطی:
+\begin{latin}
+\begin{align*}
+\hat{\hat{G}}_1:\quad S&\to aAa\mid aAb\mid bAa\mid bAb\\
+A&\to aA\mid bA\mid\lambda
+\end{align*}
+\end{latin}
+\[ G_1\equiv\hat{G}_1\equiv\hat{\hat{G}}_1 \]
+
+رده‌ی زبان‌های محدود (متناهی) زیرمجموعه‌ی رده‌ی زبان‌های منظم است:
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \draw[thick] (0,0) ellipse (3.6 and 1.7);
+  \draw[thick] (0,-0.3) ellipse (2.4 and 0.85);
+  \node at (0,1.1) {\rl{زبان‌های منظم}};
+  \node at (0,-0.3) {\rl{زبان‌های متناهی}};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\subsubsection{زبان‌های خطی}
+زبان $L$ خطی است اگر با استفاده از یک گرامر خطی قابل تولید باشد.
+\[ L=\{a^nb^n\mid n\ge0\},\quad G:S\to aSb\mid\lambda,\quad L(G)=L \]
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \draw (0,0) rectangle (0.8,0.7); \draw (0.8,0) rectangle (3.2,0.7); \draw (3.2,0) rectangle (4,0.7);
+  \node at (0.4,0.35) {$a$}; \node at (2,0.35) {$S$}; \node at (3.6,0.35) {$b$};
+  \draw (0,-0.2) -- (4,-0.2); \node at (2,-0.55) {$S$};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\textbf{تعریف بازگشتی زبان:}
+
+$\lambda\in L$
+
+$x\in L\Rightarrow axbb\in L$
+
+\[ G:\;S\to aSbb\mid\lambda,\qquad L=\{\lambda,ab^2,a^2b^4,a^3b^6,\ldots\},\qquad L(G)=L \]
+\[ L=\{a^nb^{n+3}:n\ge0\}\;\Rightarrow\; S\to aSb\mid b^3,\qquad L(G)=L \]
+
+\subsubsection{زبان‌های مستقل از متن}
+زبان $L$ از تایپ \lr{CFL} است اگر با استفاده از یک \lr{CFG} قابل تولید باشد.
+\[ L=\{a^nb^{2n}a^mb^{2m}\mid n,m\ge0\} \]
+\begin{latin}
+\begin{align*}
+G:\quad S&\to AB\\
+A&\to aAbb\mid\lambda\\
+B&\to aBbb\mid\lambda
+\end{align*}
+\end{latin}
+\[ L(G)=L \]
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \draw[thick] (0,0) ellipse (4.2 and 2);
+  \draw[thick] (0.4,0.1) ellipse (2.8 and 1.35);
+  \draw[thick] (0.5,-0.2) ellipse (1.7 and 0.6);
+  \node at (-2.9,-0.3) {\rl{مستقل از متن}};
+  \node at (0.4,0.85) {\rl{خطی}};
+  \node at (0.5,-0.2) {\rl{منظم}};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+\subsubsection{زبان‌های حساس به متن}
+زبان $L$ از نوع حساس به متن (\lr{CSL}) است اگر $L-\{\lambda\}$ توسط گرامر حساس به متن قابل تولید باشد.
+\[ L_1=\{a^nb^mc^nd^m\mid n,m\ge1\} \]
+\begin{latin}
+\begin{align*}
+G_1:\quad S&\to aSC\mid aAC\\
+A&\to bAD\mid bD\\
+DC&\to CD\\
+bC&\to bc\\
+cC&\to cc\\
+D&\to d
+\end{align*}
+\end{latin}
+\begin{align*}
+S&\der{n}a^nSC^n\Rightarrow a^{n+1}AC^{n+1}\qquad(n\ge0)\\
+&\der{m}a^{n+1}b^mAD^mC^{n+1}\Rightarrow a^{n+1}b^{m+1}D^{m+1}C^{n+1}\\
+&\der{(n+1)(m+1)}a^{n+1}b^{m+1}C^{n+1}D^{m+1}\\
+&\Rightarrow a^{n+1}b^{m+1}cC^nD^{m+1}\der{n}a^{n+1}b^{m+1}c^{n+1}D^{m+1}\\
+&\der{m+1}a^{n+1}b^{m+1}c^{n+1}d^{m+1}
+\end{align*}
+\[ L(G_1)=L_1=\{a^ib^jc^id^j:i,j\ge1\},\qquad |lhs|\le|rhs| \]
+
+\subsubsection{زبان‌های بدون محدودیت (نوع صفر)}
+زبان $L$ از نوع بدون محدودیت است اگر با استفاده از یک گرامر بدون محدودیت قابل تولید باشد.
+
+\subsubsection{سلسله‌مراتب زبان‌های صوری}
+\begin{latin}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \w/\h/\y in {4.6/2.8/0,3.7/2.15/-0.25,2.8/1.5/-0.5,1.8/0.8/-0.75}
+    \draw[thick] (0,\y) ellipse [x radius=\w, y radius=\h];
+  \node at (0,2.25) {\rl{بدون محدودیت}};
+  \node at (0,1.4) {\rl{حساس به متن}};
+  \node at (0,0.5) {\rl{مستقل از متن}};
+  \node at (0,-0.75) {\rl{منظم}};
+\end{tikzpicture}
+\end{center}
+\end{latin}
+
+%==============================
+\subsection{مرور پایان فصل}
+\subsubsection{جمع‌بندی}
+\begin{summary}
+الفبا متناهی و ناتهی است؛ زبان زیرمجموعه‌ای از $\Ss$ است.
+
+$L^*$ فقط برای $\emptyset$ و $\{\lambda\}$ متناهی است.
+
+منظم $\subset$ خطی $\subset$ مستقل از متن $\subset$ حساس به متن $\subset$ بدون محدودیت (با در نظر گرفتن قرارداد $\lambda$).
+\end{summary}
+
+\subsubsection{نکات و دام‌های کنکوری}
+\begin{warning}
+\boxhead{نکته تکمیلی کنکوری}
+غیرمنظم بودن گرامر، غیرمنظم بودن زبان را ثابت نمی‌کند.
+
+غیرخطی بودن گرامر هم زبان را غیرخطی نمی‌کند؛ مثلاً $S\to AB$، $A\to aA\mid\lambda$، $B\to bB\mid\lambda$ زبان منظم $a^*b^*$ را می‌سازد.
+
+$\emptyset$، $\{\lambda\}$ و $\lambda$ سه چیز متفاوت‌اند.
+\end{warning}
+
+\subsubsection{تست‌های تألیفی}
+\begin{exercise}
+{\bfseries تست ۱: تعداد زیررشته‌های متمایز $abab$ (با احتساب $\lambda$)؟\par}
+\begin{itemize}
+  \item[۱)] $7$
+  \item[۲)] $8$
+  \item[۳)] $10$
+  \item[۴)] $11$
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۲: تعداد رشته‌های آینه‌ای به طول ۵ روی $\{a,b,c\}$؟\par}
+\begin{itemize}
+  \item[۱)] $9$
+  \item[۲)] $27$
+  \item[۳)] $81$
+  \item[۴)] $243$
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۳: اگر $L=\{a,aa\}$ باشد، $|L^3|$ چند است؟\par}
+\begin{itemize}
+  \item[۱)] $3$
+  \item[۲)] $4$
+  \item[۳)] $6$
+  \item[۴)] $8$
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۴: $L^*$ کدام زبان متناهی است؟\par}
+\begin{itemize}
+  \item[۱)] $\{a\}$
+  \item[۲)] $\{\lambda\}$
+  \item[۳)] $\{\lambda,a\}$
+  \item[۴)] $\Sigma$
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۵: کدام رابطه همیشه درست است؟\par}
+\begin{itemize}
+  \item[۱)] $(L_1\cup L_2)^*=L_1^*\cup L_2^*$
+  \item[۲)] $(L_1L_2)^*=L_1^*L_2^*$
+  \item[۳)] $(L_1\cap L_2)^*\subseteq L_1^*\cap L_2^*$
+  \item[۴)] $(L_1-L_2)^*=L_1^*-L_2^*$
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۶: کدام زبان آزاد از پیشوند است؟\par}
+\begin{itemize}
+  \item[۱)] $a^*$
+  \item[۲)] $a^*b$
+  \item[۳)] $ab^*$
+  \item[۴)] $\{\lambda,a\}$
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۷: زبان $S\to aaS\mid aB,\;B\to bbB\mid b$ کدام است؟\par}
+\begin{itemize}
+  \item[۱)] $a^{2n}b^{2m}$
+  \item[۲)] $a^{2n+1}b^{2m+1}$
+  \item[۳)] $a^{n}b^{n}$
+  \item[۴)] $a^{2n+1}b^{2m}$
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۸: در گرامر $S\to AB,\;A\to aaA\mid\lambda,\;B\to bbB\mid\lambda$ تولید $a^6b^4$ چند گام دارد؟\par}
+\begin{itemize}
+  \item[۱)] $5$
+  \item[۲)] $7$
+  \item[۳)] $8$
+  \item[۴)] $10$
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۹: گرامر $S\to aSb\mid\lambda$ چیست؟\par}
+\begin{itemize}
+  \item[۱)] منظم
+  \item[۲)] خطی ولی نامنظم
+  \item[۳)] مستقل از متن ولی غیرخطی
+  \item[۴)] حساس به متنِ غیرمستقل
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}
+{\bfseries تست ۱۰: زبان $S\to ABD,\;AB\to b,\;bD\to bbbD\mid\lambda$ کدام است؟\par}
+\begin{itemize}
+  \item[۱)] $b^{n}$
+  \item[۲)] $b^{2n}$
+  \item[۳)] $b^{3n}$
+  \item[۴)] $b^{2n+1}$
+\end{itemize}
+\end{exercise}
+
+\subsubsection{تمرین‌ها}
+\begin{exercise}
+{\bfseries تمرین ۱:} برای $u=abba$، مقدار $|u^5|$ و $u^R$ را بیابید.
+\end{exercise}
+\begin{exercise}
+{\bfseries تمرین ۲:} تعداد زیررشته‌های متمایز $aaaa$ چند است؟
+\end{exercise}
+\begin{exercise}
+{\bfseries تمرین ۳:} برای $L=\{a,ab\}$ مجموعه‌ی $L^2$ را بنویسید.
+\end{exercise}
+\begin{exercise}
+{\bfseries تمرین ۴:} برای $\{a^nb^{2n+1}\mid n\ge0\}$ گرامر خطی بنویسید.
+\end{exercise}
+\begin{exercise}
+{\bfseries تمرین ۵:} برای رشته‌های مختوم به $ab$ یک گرامر خطی راست و یک گرامر خطی چپ بنویسید.
+\end{exercise}
+\begin{exercise}
+{\bfseries تمرین ۶:} آیا $\{ab,ba,bb\}$ آزاد از پیشوند و پسوند است؟
+\end{exercise}
+
+\subsubsection{پاسخ تشریحی تست‌ها}
+\begin{solved}
+\boxhead{تست ۱: گزینه‌ی ۲}
+$\lambda,a,b,ab,ba,aba,bab,abab$. گزینه‌ی $11$ کران بالاست که به‌دلیل تکرار به دست نمی‌آید.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۲: گزینه‌ی ۲}
+$3^{\lceil5/2\rceil}=27$. عدد $243$ کل رشته‌هاست و $9$ سقف را نادیده گرفته است.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۳: گزینه‌ی ۲}
+طول‌های ۳ تا ۶ ساخته می‌شوند. $8=|L|^3$ دام سؤال است.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۴: گزینه‌ی ۲}
+سه گزینه‌ی دیگر رشته‌ی ناتهی دارند، پس ستاره‌ی آن‌ها نامتناهی است.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۵: گزینه‌ی ۳}
+ستاره یکنواست. سه گزینه‌ی دیگر مثال نقض دارند.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۶: گزینه‌ی ۲}
+هر رشته‌ی $a^nb$ دقیقاً در اولین $b$ تمام می‌شود. در سه گزینه‌ی دیگر رشته‌ای پیشوند دیگری است.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۷: گزینه‌ی ۲}
+هر دو بخش با تعداد فرد خاتمه می‌یابند ($n,m\ge0$). رشته‌ی $ab$ گزینه‌های ۱ و ۴ را رد می‌کند.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۸: گزینه‌ی ۳}
+$n=3,\;m=2$ و تعداد گام‌ها $n+m+3=8$.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۹: گزینه‌ی ۲}
+یک متغیر در سمت راست دارد که دو طرفش پایانه است.
+\end{solved}
+\begin{solved}
+\boxhead{تست ۱۰: گزینه‌ی ۲}
+هر اعمال دو $b$ اضافه می‌کند و قاعده‌ی پایانی یک $b$ را همراه $D$ حذف می‌کند ($n\ge0$).
+\end{solved}
+
+\subsubsection{پاسخ تمرین‌ها}
+\begin{note}
+\textbf{تمرین ۱:} $|u^5|=20$ و $u^R=abba$.
+
+\textbf{تمرین ۲:} ۵ تا: $\lambda,a,aa,aaa,aaaa$.
+
+\textbf{تمرین ۳:} $\{aa,aab,aba,abab\}$.
+
+\textbf{تمرین ۴:} $S\to aSbb\mid b$
+
+\textbf{تمرین ۵:} خطی راست: $S\to aS\mid bS\mid ab$
+
+خطی چپ: $S\to Aab,\;A\to Aa\mid Ab\mid\lambda$
+
+\textbf{تمرین ۶:} بله، هر دو؛ سه رشته‌ی متمایز هم‌طول‌اند.
+\end{note}
+
+\end{document}
